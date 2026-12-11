@@ -7,7 +7,7 @@ email.
 The initial implementation uses Gmail, with an architecture designed to
 support additional email providers in the future.
 
-> **Status: Roadmap Phase 0 — Project Foundation (in progress); Roadmap Phases 1–9 Not Started.**
+> **Status: Roadmap Phase 0 — Project Foundation (Completed); Roadmap Phase 1 next authorized, Not Started.**
 > FiscalFlow is not yet functional. No Gmail, AI, PDF, database, or
 > monthly-draft integration has been implemented yet. This README describes
 > the confirmed design intent and separates it from what is still planned or
@@ -314,7 +314,7 @@ been implemented and verified.
 
 ## Development status
 
-**Roadmap Phase 0 — Project Foundation (in progress).**
+**Roadmap Phase 0 — Project Foundation (Completed).**
 
 | Area | State |
 | --- | --- |
@@ -322,7 +322,7 @@ been implemented and verified.
 | Repository scaffold (layer directories) | In place, empty (no code) |
 | Documentation (`docs/01`–`docs/08`, this README) | Content present — specifications only, none implemented; approval not recorded as an ADR |
 | `pyproject.toml`, `.env.example` | Initial configuration present; `.env.example` proposed names only — no loader/settings implemented |
-| Python version, test tooling, first runtime dependencies | Python `>=3.12,<3.13` + pytest/ruff configured; runtime dependencies pending decisions (Roadmap Phase 0) |
+| Python version, test tooling, first runtime dependencies | Python `>=3.12,<3.13` + pytest/ruff configured in Phase 0; runtime dependencies pending (future phases) |
 | Gmail integration | Planned — not implemented |
 | PDF text extraction / OCR | Only when required — not implemented; not required for initial identification |
 | Optional AI assistance for ambiguous emails | Under consideration — not implemented; never classifies fiscal documents |
@@ -382,7 +382,7 @@ No dates are committed. Phase numbering follows `docs/08-roadmap.md`
 complete after verification, and detailed tasks live in Notion's
 `FiscalFlow Tasks` database, not in this repository.
 
-- **Roadmap Phase 0 — Project Foundation** *(current, in progress)*:
+- **Roadmap Phase 0 — Project Foundation** *(Completed)*:
   consolidate the specifications and resolve the decisions that block
   implementation — keep documentation inventories aligned, and decide
   the still-open items (first runtime dependencies, filename format,

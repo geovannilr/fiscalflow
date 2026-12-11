@@ -289,10 +289,12 @@ phase:
 > This section describes what actually exists today, not what is planned.
 
 - Committed in git: `.gitignore`, `LICENSE`, `AGENTS.md`, `README.md`,
-  `docs/01`–`docs/08`, and `diagrams/fiscal-document-agent.drawio`
-  (see `git ls-files`). Still untracked: `.env.example`,
-  `pyproject.toml`, and `src/` — verify with `git status` before
-  assuming otherwise.
+  `.env.example`, `pyproject.toml`, `docs/01`–`docs/08`, and
+  `diagrams/fiscal-document-agent.drawio` (see `git ls-files`). Still
+  untracked: `src/` (empty placeholder only). Local ignored artifacts
+  (`.venv/`, tool caches, `*.egg-info/`) exist in the working tree but
+  are not project files — verify with `git status` before assuming
+  otherwise.
 - `README.md` contains the public project introduction (aligned to the
   latest decisions in the Roadmap Phase 0 documentation review).
   `pyproject.toml` contains the initial project configuration (Python
@@ -304,8 +306,9 @@ phase:
 - `docs/01-project-overview.md` through `docs/08-roadmap.md` all contain
   content: `01` project overview, `02` architecture, `03` workflows,
   `04` AI-assisted email classification, `05` data model, `06` security,
-  `07` setup and operations, and `08` roadmap (Roadmap Phase 0 is in
-  progress; Phases 1–9 are Not Started — see §13). Only `docs/adr/` is
+  `07` setup and operations, and `08` roadmap (Roadmap Phase 0
+  Completed; Phase 1 is the next authorized stage, Not Started — see §13).
+  Only `docs/adr/` is
   still **empty**; it is reserved for Architecture Decision Records
   (see §11). That a document file exists and contains content does not
   by itself mean it is approved, implemented, or tested — approval
@@ -323,11 +326,15 @@ phase:
   current architecture/workflows in `docs/02`–`docs/05` as *proposed*
   diagrams. They are design representations, not implemented
   functionality, and do not override `AGENTS.md` or `docs/`.
-- `.gitignore` is a standard Python template. It ignores `.env`, virtual
-  environments, and `db.sqlite3`, but it does **not** yet ignore Gmail OAuth
-  credential/token files (e.g. `credentials.json`, `token.json`), downloaded
-  fiscal documents, or SQLite files with other names/extensions. Add those
-  before any Gmail or database integration is implemented.
+- `.gitignore` is a standard Python template plus a FiscalFlow section
+  (committed): it ignores `.env` and `.env.*` variants (with a
+  `!.env.example` exception so the template stays trackable), virtual
+  environments and tool caches, Gmail OAuth credential/token filenames
+  (`credentials.json`, `token.json`, `client_secret*.json`,
+  `secrets.json`), SQLite/database files and their journal/WAL/SHM
+  variants, the `Facturas/` storage root, and temporary/OS artifacts.
+  Add the exact chosen token filenames when the token-storage mechanism
+  is decided, before creating any such file (see `docs/06-security.md`).
 
 ## 4. Repository Structure
 
@@ -370,7 +377,7 @@ phase:
 | `docs/05-data-model.md` | Conceptual entities, states, identity, persistence boundaries | Contains the conceptual data-model specification (approval not recorded as an ADR) |
 | `docs/06-security.md` | Credentials, data handling, least-privilege integrations | Contains the security specification (approval not recorded as an ADR) |
 | `docs/07-setup-and-operations.md` | Local setup, operations, troubleshooting, backup/recovery | Contains the setup/operations specification (approval not recorded as an ADR) |
-| `docs/08-roadmap.md` | Phased implementation plan (Phase 0 foundational; only mark tasks done after verification) | Contains the roadmap (Phase 0 In Progress; Phases 1–9 Not Started) |
+| `docs/08-roadmap.md` | Phased implementation plan (Phase 0 foundational; only mark tasks done after verification) | Contains the roadmap (Phase 0 Completed; Phase 1 next authorized, Not Started) |
 | `docs/adr/` | One ADR per significant architectural decision | Empty directory; no ADR exists yet |
 
 "Contains content" above means only that the file is non-empty
@@ -409,10 +416,20 @@ Roadmap Phase 0 work (see §13); the roadmap numbering in
 
 ## 7. Technology Decisions
 
-Decided technology direction for the project (not yet installed or
-implemented; Ollama remains under consideration, as noted below):
+Decided technology direction for the project. The initial Python and
+development-tooling configuration is already established in
+`pyproject.toml` (see below); the application libraries listed here are
+direction for later phases and are **not** runtime dependencies yet.
+Ollama remains under consideration, as noted below:
 
-- Python as the primary language.
+- Python as the primary language, configured as `>=3.12,<3.13` in
+  `pyproject.toml` (current development environment: Python 3.12.6).
+- Packaging/build: setuptools (`setuptools>=77.0`) with src-layout
+  package discovery (`src/fiscalflow`), as configured in
+  `pyproject.toml`.
+- Development tooling (dev extras only, not runtime dependencies):
+  pytest for tests (`testpaths=["test"]`, `pythonpath=["src"]`) and
+  Ruff for linting/formatting. No type checker is configured yet.
 - Ollama as the initial local AI runtime **under consideration** —
   replaceable through the AI provider abstraction, and not a mandatory
   dependency for deterministic document processing (see §9).
@@ -432,10 +449,15 @@ implemented; Ollama remains under consideration, as noted below):
 - SQLAlchemy for database access.
 - Docker for future portability.
 
-**Do not install dependencies or implement integrations yet.** That includes
-populating `pyproject.toml` with the libraries above, unless a task
-explicitly asks for it. Python version, test runner, formatter, and linter
-are not yet decided — do not assume them and do not add them silently.
+**Runtime dependencies must still be introduced deliberately and only
+when justified by an implementation task.** Do not add future
+application libraries (SQLAlchemy, Pydantic, Gmail API clients, AI
+SDKs, PDF libraries, database drivers) speculatively, and do not
+install dependencies or implement integrations beyond what the current
+task explicitly asks for. The Python version (`>=3.12,<3.13`),
+setuptools packaging, and pytest/Ruff tooling are already configured in
+`pyproject.toml` — do not change them silently or add tools without an
+explicit task.
 
 ## 8. Coding Standards
 
@@ -526,6 +548,75 @@ When architecture, business rules, workflows, or data models change:
 - Keep this file in sync if conventions, structure, or technology
   decisions change.
 
+### 11.1 Branch strategy
+
+- `main` is the stable integration branch.
+- Documentation-only changes and small, isolated configuration changes
+  may be committed directly to `main`.
+- New application functionality must be developed in a dedicated
+  feature branch; do not implement application functionality directly
+  on `main`.
+- Use short, descriptive branch names, preferably `feat/<description>`,
+  `fix/<description>`, `refactor/<description>`, or
+  `test/<description>`.
+- Avoid creating branches for every individual commit; a branch should
+  represent a coherent unit of work.
+
+### 11.2 Code review
+
+- Application changes must undergo code review before merging into
+  `main`.
+- OpenCode may perform an independent review of its implementation, but
+  its approval is not an automatic guarantee of correctness. The
+  developer makes the final decision on review findings and whether
+  changes are acceptable.
+- Review the complete diff, not only the summary provided by OpenCode.
+- Review findings should identify severity, affected files, the
+  problem, and a proposed correction.
+- Do not modify files while performing a review unless explicitly
+  requested.
+
+### 11.3 Pull requests
+
+- Feature branches are integrated into `main` through GitHub Pull
+  Requests.
+- PRs should describe purpose, scope, implementation decisions, and
+  validation performed, and reference relevant documentation or
+  architectural decisions when applicable.
+- Do not merge automatically merely because automated checks pass. The
+  developer explicitly approves and performs the merge.
+
+### 11.4 Testing and static analysis
+
+In addition to steps 5–6 above:
+
+- Run relevant pytest tests after implementation changes, and run Ruff
+  checks, addressing relevant violations.
+- Add or update tests alongside the functionality they cover.
+- Do not claim tests passed if no tests were collected or if the
+  relevant code was not exercised.
+- Never weaken or remove tests merely to make an implementation pass.
+
+### 11.5 Commit conventions
+
+Use Conventional Commits (`<type>(<scope>): <description>`), e.g.
+`feat(domain): add fiscal document entity`,
+`feat(application): implement document validation use case`,
+`test(domain): cover CCF identification rules`,
+`fix(infrastructure): handle missing Gmail attachments`,
+`refactor(application): simplify document processing flow`.
+Keep commits focused and avoid mixing unrelated changes.
+
+### 11.6 Developer approval and Git operations
+
+- Never stage, commit, push, merge, or delete branches without explicit
+  developer authorization.
+- Before proposing a commit, inspect the working tree and relevant
+  diffs. Before proposing a merge, report the PR review status and
+  validation results.
+- Do not claim that a Git operation succeeded unless its result has
+  been verified.
+
 ## 12. Important Restrictions
 
 - Do not implement the entire application at once.
@@ -538,6 +629,12 @@ When architecture, business rules, workflows, or data models change:
 - Do not make Ollama (or any AI runtime) a mandatory dependency for
   deterministic document processing, and do not introduce multiple agents
   or complex orchestration without a demonstrated need.
+- Introduce runtime dependencies deliberately and only when justified by
+  the current implementation task; do not add future libraries
+  (SQLAlchemy, Pydantic, Gmail/AI/PDF libraries, database drivers)
+  speculatively, and do not silently change the configured Python
+  version (`>=3.12,<3.13`), setuptools packaging, or pytest/Ruff tooling
+  in `pyproject.toml` (see §7).
 - Do not introduce a complex download-link retrieval workflow unless future
   evidence justifies it; the user has not reported receiving CCF documents
   exclusively through download links without attachments.
@@ -546,27 +643,35 @@ When architecture, business rules, workflows, or data models change:
   idempotency" in §2).
 - Do not modify unrelated files.
 - Do not mark roadmap tasks as completed without verification.
-- Do not commit or push changes unless explicitly asked to.
+- Do not implement application functionality directly on `main`, and do
+  not merge merely because automated checks pass — feature work uses
+  branches/pull requests with explicit developer approval (§11.1–§11.3).
+- Do not stage, commit, push, merge, or delete branches unless
+  explicitly asked to (§11.6).
 
 ## 13. Current Development Stage
 
-**Roadmap Phase 0 — Project Foundation (documentation and foundation
-stage), In Progress.**
+**Roadmap Phase 0 — Project Foundation: Completed. Roadmap Phase 1 —
+Core Architecture and Project Skeleton: next authorized stage, Not
+Started.**
 
 Phase numbering follows `docs/08-roadmap.md`, which is the reference
-for implementation planning: Roadmap Phase 0 (foundation decisions) is
-the current stage; Roadmap Phase 1 (core architecture skeleton) has
-not started. (Older “Phase 1 — Project Foundation” wording appeared in
-earlier revisions of this file and `README.md`; align any remaining
-references to the roadmap numbering.) Documentation files `docs/01`
-through `docs/08` all contain content (specifications; approval is not
-recorded as an ADR for any of them), `pyproject.toml` contains the
-initial configuration and `.env.example` lists three proposed example
-variable names (no configuration loader/settings implemented), and no
-code is implemented. The
-immediate objective remains consistent documentation and ratified
-architectural decisions before implementing any integration — without
-treating planned functionality as implemented.
+for implementation planning. Roadmap Phase 0 (Project Foundation) is
+Completed; Roadmap Phase 1 is the next authorized stage — its
+implementation has **not** started — and it will be developed on feature
+branches via pull requests (§11.1–§11.3). Phase 1
+scope (per `docs/08-roadmap.md`): Clean Architecture/Ports-and-Adapters
+skeleton, domain entities/invariants, application use cases and ports,
+composition root, explicit dependency construction, and the initial
+automated testing structure — with domain independent of Gmail, SQLite,
+filesystem, Pydantic/JSON-parsing, and AI libraries. Documentation
+files `docs/01` through `docs/08` contain content (specifications;
+approval is not recorded as an ADR for any of them), `pyproject.toml`
+contains the initial configuration, `.env.example` lists three proposed
+example variable names (no configuration loader/settings implemented),
+and no application code is implemented yet. The immediate objective is
+the Phase 1 skeleton — without treating planned functionality as
+implemented.
 
 Decisions already established include: local-first, personal initial
 use; Gmail first with future providers behind adapters; activation-date

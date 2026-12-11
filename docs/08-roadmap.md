@@ -1,6 +1,6 @@
 # 08. Roadmap
 
-> **Status: proposed implementation sequence — Phase 0 in progress.**
+> **Status: proposed implementation sequence — Phase 0 Completed; Phase 1 next authorized, Not Started.**
 > This roadmap defines what needs to be built, in what order, and what
 > “done” means per phase. It is a technical implementation roadmap,
 > **not** a task tracker: individual tasks, priorities, statuses, and
@@ -10,14 +10,22 @@
 
 ## 1. Project status and planning principles
 
-- FiscalFlow is currently in the **documentation/foundation phase**
-  (labeled “Phase 1 — Project Foundation” in `AGENTS.md`/`README.md`;
-  see the numbering note in §2). Documentation existing in `docs/01`–`08`
+- Roadmap Phase 0 is **Completed** (see the evidence-based status in
+  §3): its foundation work — specifications, `pyproject.toml`,
+  `.gitignore` protections, `.env.example` proposed names — is
+  committed/verified. Roadmap Phase 1 is the next authorized stage, but
+  its implementation has **not** started (all Phase 1–9 statuses below
+  are `Not Started`); naming Phase 1 the next stage does not mean
+  skeleton work is under way. Documentation existing in `docs/01`–`08`
   is specification, not implementation.
 - **No functionality may be marked Completed without repository
   evidence** (code, tests, and verification). As of inspection, phases
-  1–9 below are all `Not Started` — no application code, dependencies,
-  configuration, database, or integration exists.
+  1–9 below are all `Not Started` — no application code, runtime
+  dependencies, configuration loader/settings, database, or integration
+  exists. (What does exist is development-environment setup only:
+  `pyproject.toml` tooling/configuration, the proposed `.env.example`
+  names, and a verified local `.venv` with the editable installation —
+  none of which is application functionality.)
 - Phases may be refined as implementation reveals new requirements;
   refining a phase boundary is preferable to forcing work into a stale
   plan.
@@ -40,18 +48,17 @@ Phase statuses used below (`Not Started`, `In Progress`, `Blocked`,
 ## 2. Phase overview and status
 
 > **Numbering note:** this roadmap starts at Phase 0 (foundation
-> decisions). `AGENTS.md` §13 and `README.md` currently call the
-> present stage “Phase 1 — Project Foundation”; that corresponds
-> primarily to roadmap **Phase 0** here (plus the decisions needed to
-> start Phase 1), **not** to roadmap Phase 1 (project skeleton), which
-> has not begun. This roadmap's phase numbering is the reference for
-> implementation planning; the older “Phase 1 — Project Foundation”
-> terminology in `AGENTS.md` and `README.md` must be aligned to it
-> during Phase 0 (see Phase 0 scope/deliverables).
+> decisions). Earlier revisions of `AGENTS.md` and `README.md` called
+> the foundation stage “Phase 1 — Project Foundation”; that corresponds
+> to roadmap **Phase 0** here, **not** to roadmap Phase 1 (project
+> skeleton), which has not begun. This roadmap's phase numbering is the
+> reference for implementation planning: `AGENTS.md` §13 and
+> `README.md` now both follow it (Phase 0 Completed; Phase 1 next
+> authorized, Not Started — see the Phase 0 status in §3).
 
 | Phase | Title | Status (evidence-based) |
 | --- | --- | --- |
-| 0 | Project Foundation | **In Progress** — specifications `docs/01`–`08` exist; several decisions in §6 still block implementation, `docs/01` still needs alignment, and the documentation inventories in `AGENTS.md`/`README.md` still need updating for `docs/04`–`08` content |
+| 0 | Project Foundation | **Completed** — foundation configuration/specifications committed (`pyproject.toml`, `.env.example`, `.gitignore` protections, `docs/01`–`08`); acceptance criteria met (see Phase 0 status below; committing this correction pass is the remaining administrative step only) |
 | 1 | Core Architecture and Project Skeleton | Not Started — empty layer directories only |
 | 2 | Infrastructure Foundation | Not Started — no config/persistence/filesystem code |
 | 3 | Gmail Integration | Not Started — no Gmail adapter, credentials, or tokens |
@@ -112,6 +119,23 @@ Phase statuses used below (`Not Started`, `In Progress`, `Blocked`,
   deferred decisions owned by those phases — not resolved
   architectural choices — and Phase 0 must not be marked Completed on
   their basis.
+- **Status (evidence-based): Completed.** Completed and committed:
+  specifications `docs/01`–`08` aligned; Python `>=3.12,<3.13` +
+  setuptools + pytest/ruff configured in `pyproject.toml`;
+  `.gitignore` credential/token/database/`Facturas/` protections
+  committed; `.env.example` proposed names present (no loader/settings
+  implemented); verified `.venv` (Python 3.12.6, editable install, Ruff
+  clean, Pytest detects empty suite); no application code, runtime
+  dependencies, database, or integrations. Acceptance is now
+  demonstrably met: (1) the stale current-state snapshot in
+  `06-security.md` §1.3 has been refreshed to the committed state, so
+  the “no known contradictions” criterion holds on the points later
+  phases depend on; (2) `README.md`'s status headings/rows have been
+  flipped to Phase 0-Completed / Phase 1-next (its numbering already
+  followed this roadmap). The only remaining step is committing this
+  correction pass itself (Git integration — an administrative step, not
+  an unmet technical criterion). Deferred decisions above remain owned
+  by Phases 1–2 and are not, by themselves, Phase 0 blockers.
 
 ### Phase 1 — Core Architecture and Project Skeleton
 
@@ -122,10 +146,15 @@ Phase statuses used below (`Not Started`, `In Progress`, `Blocked`,
   rules (message-vs-document identity, classification on validated
   fiscal information, duplicate/completeness rules);
   `application/` use-case structure and ports (email provider,
-  document repository, file storage, optional AI);
-  explicit dependency construction / composition root in
-  `src/fiscalflow/main.py`; initial automated testing structure with
-  synthetic fixtures/fakes only.
+  document repository, file storage) — **no AI port in Phase 1**: AI is
+  optional, belongs to Phase 7 when there is a concrete need for the
+  integration, and must not be on the deterministic critical path;
+  composition-root location `src/fiscalflow/main.py` with an explicit
+  dependency-construction approach, wiring only the real dependencies
+  that exist in this phase — do not invent frameworks, fake adapters,
+  or artificial service wiring for adapters not yet implemented;
+  initial automated testing structure, with synthetic fixtures/fakes
+  where useful and without introducing unnecessary abstractions.
 - **Dependencies:** Phase 0 (Python version, packaging, testing
   conventions, configuration conventions).
 - **Deliverables:** importable skeleton with enforced layering
@@ -469,7 +498,7 @@ Phase 5/7 acceptance criteria); and certifying scheduled automation
 - `README.md` — public overview; its roadmap summary is superseded in
   detail by this document.
 - `docs/01-project-overview.md` — purpose, scope, business rules
-  (alignment pending, Phase 0).
+  (aligned in the Phase 0 review; approval not recorded as an ADR).
 - `docs/02-architecture.md` — layers, ports, composition root.
 - `docs/03-workflows.md` — collection and monthly-draft workflows.
 - `docs/04-ai-classification.md` — optional AI boundaries/fallbacks.
