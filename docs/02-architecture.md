@@ -362,8 +362,11 @@ or use cases to a database product.
 - **Configuration** is supplied to adapters at composition time (via the
   environment/`main.py` wiring). Domain and application code must not
   read provider credentials or environment-specific settings directly.
-  Concrete variables are still undecided (`pyproject.toml` and
-  `.env.example` are empty) and belong in `07-setup-and-operations.md`;
+  The configuration loader mechanism and defaults are still undecided
+  (`pyproject.toml` now contains the initial project configuration and
+  `.env.example` lists three proposed example variable names; no loader
+  or implemented settings exist yet) and belong in
+  `07-setup-and-operations.md`;
   credential handling itself belongs in `06-security.md`.
 - **Logging** is a cross-cutting infrastructure concern. Whatever
   mechanism is chosen later, it must support auditing of processing

@@ -227,14 +227,15 @@ flowchart TD
 
 Statuses below distinguish the decided direction from items merely
 under consideration or conditional. **None of these is used by
-implemented application code yet** — `pyproject.toml` is currently empty
-and dependencies have not been declared. (Ollama happens to be available
+implemented application code yet** — runtime dependencies are
+intentionally empty in `pyproject.toml` (only pytest/ruff dev extras
+are declared). (Ollama happens to be available
 in the current development environment, but it is not a mandatory or
 finalized application dependency.)
 
 | Technology | Intended role | Status |
 | --- | --- | --- |
-| Python | Implementation language | Decided direction; version not yet chosen; not implemented |
+| Python | Implementation language | Configured `>=3.12,<3.13` (current dev environment 3.12.6); not implemented |
 | Gmail API | Initial email integration | Decided direction; not implemented |
 | Ollama | Optional local AI runtime (ambiguous emails only) behind an application port | Under consideration — available locally, **not mandatory/finalized**; not implemented in the application |
 | Pydantic | Structural/data and AI-response validation at the appropriate boundary | Decided direction; not implemented; never a domain dependency |
@@ -253,8 +254,8 @@ for the planned layers; there is no implemented code yet.
 .
 ├── AGENTS.md            # Developer/agent instructions and project conventions
 ├── README.md            # This file
-├── pyproject.toml       # Project metadata/dependencies (currently empty)
-├── .env.example         # Example environment variables (currently empty)
+├── pyproject.toml       # Initial Python configuration (no runtime dependencies)
+├── .env.example         # Proposed example config names (3 vars; no loader yet)
 ├── LICENSE              # MIT License
 ├── config/              # Local configuration (currently empty)
 ├── diagrams/
@@ -280,11 +281,13 @@ for the planned layers; there is no implemented code yet.
 
 ## Installation
 
-There is currently **nothing to install or run**: `pyproject.toml` declares
-no dependencies, `.env.example` defines no configuration variables,
-`src/fiscalflow/main.py` is an empty file, and no application integration
-(Gmail, AI, database, PDF/OCR) has been implemented. The required Python
-version has not been decided yet.
+There is currently **nothing to install or run** as an application:
+`pyproject.toml` declares no runtime dependencies (pytest/ruff dev
+extras only), `.env.example` lists three *proposed* example variable
+names with no configuration loader or implemented settings behind them,
+`src/fiscalflow/main.py` is an empty file, and no application
+integration (Gmail, AI, database, PDF/OCR) has been implemented. The
+configured Python requirement is `>=3.12,<3.13`.
 
 The only verified steps today are to obtain the sources:
 
@@ -292,6 +295,18 @@ The only verified steps today are to obtain the sources:
 git clone https://github.com/geovannilr/fiscalflow.git
 cd fiscalflow
 ```
+
+**Configuration (proposed, not implemented):** `.env.example` lists
+three proposed example names — `FISCALFLOW_ACTIVATION_DATE` (earliest
+eligible email reception date; intended to seed the persisted
+activation date on first initialization, after which the persisted
+database value is authoritative and environment changes must not
+silently reset it — exact conflict behavior still open),
+`FISCALFLOW_STORAGE_ROOT` (parent of the `Facturas/` tree; location/
+default open), and `FISCALFLOW_DATABASE_PATH` (SQLite file; location
+open). No loader or settings exist yet, and Gmail OAuth
+credentials/tokens remain separate files outside Git and environment
+variables. See `docs/07-setup-and-operations.md` §4.
 
 Project-specific installation and setup instructions will be added to this
 README — and to `docs/07-setup-and-operations.md` — only once they have
@@ -306,8 +321,8 @@ been implemented and verified.
 | Project conventions (`AGENTS.md`) | Established |
 | Repository scaffold (layer directories) | In place, empty (no code) |
 | Documentation (`docs/01`–`docs/08`, this README) | Content present — specifications only, none implemented; approval not recorded as an ADR |
-| `pyproject.toml`, `.env.example` | Pending (currently empty) |
-| Python version, test tooling, first dependencies | Pending decisions (Roadmap Phase 0) |
+| `pyproject.toml`, `.env.example` | Initial configuration present; `.env.example` proposed names only — no loader/settings implemented |
+| Python version, test tooling, first runtime dependencies | Python `>=3.12,<3.13` + pytest/ruff configured; runtime dependencies pending decisions (Roadmap Phase 0) |
 | Gmail integration | Planned — not implemented |
 | PDF text extraction / OCR | Only when required — not implemented; not required for initial identification |
 | Optional AI assistance for ambiguous emails | Under consideration — not implemented; never classifies fiscal documents |
@@ -321,8 +336,9 @@ been implemented and verified.
   developer/agent conventions in `AGENTS.md`, documentation content in
   `docs/01`–`docs/08` and this README (specifications, not code), MIT
   `LICENSE`, and a standard Python `.gitignore`. No application
-  functionality is implemented or tested. `pyproject.toml` and
-  `.env.example` exist but are empty.
+  functionality is implemented or tested. `pyproject.toml` contains
+  the initial configuration and `.env.example` lists proposed example
+  names (no loader or settings implemented).
 - **Planned:** everything in the two workflows above — metadata
   retrieval and deterministic filtering, candidate/MIME inspection,
   JSON parsing/validation and `tipoDte` classification, identifier
@@ -352,8 +368,10 @@ above as facts:
 - Monthly draft recipient, subject, and body details; empty-draft
   behavior when no eligible CCFs exist; and reconciliation of uncertain
   draft-creation outcomes before retrying.
-- Exact configuration variables (including activation-date
-  configuration/persistence) and the Gmail scopes required.
+- Configuration loader mechanism, defaults, and the exact
+  activation-date behavior when the environment variable conflicts
+  with the persisted value (intended persistence is in Installation
+  above); and the Gmail scopes required.
 - The first ADR(s), and keeping documentation inventories aligned as
   decisions change.
 
@@ -366,10 +384,9 @@ complete after verification, and detailed tasks live in Notion's
 
 - **Roadmap Phase 0 — Project Foundation** *(current, in progress)*:
   consolidate the specifications and resolve the decisions that block
-  implementation — complete the still-empty `pyproject.toml` and
-  `.env.example`, keep documentation inventories aligned, and decide
-  the still-open items (Python version, test tooling, first
-  dependencies, filename format, late-arrival search strategy,
+  implementation — keep documentation inventories aligned, and decide
+  the still-open items (first runtime dependencies, filename format,
+  late-arrival search strategy,
   filtering signals/thresholds, credit/debit-note handling, final AI
   selection), incrementally and before implementing any integration.
 - **Roadmap Phases 1–9** *(Not Started)*: skeleton/architecture,

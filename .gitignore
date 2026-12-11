@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FiscalFlow local data and secrets
+.env.*
+!.env.example
+credentials.json
+token.json
+client_secret*.json
+secrets.json
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-journal
+*.sqlite3-journal
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+Facturas/
+
+# FiscalFlow temporary and local OS artifacts
+*.tmp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

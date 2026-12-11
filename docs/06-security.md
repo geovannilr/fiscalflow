@@ -61,12 +61,12 @@ FiscalFlow initially runs **locally for one user** (personal workflow):
 
 | Item | Verified state |
 | --- | --- |
-| Tracked files | Only `.gitignore` and `LICENSE` are committed; everything else is untracked |
-| `.env` handling | `.gitignore` already ignores `.env`/`.envrc`; `.env.example` exists but is empty (no variables defined, no secrets) |
-| Database files | `.gitignore` ignores `db.sqlite3` (+ journal) only; no database file exists |
-| Credential/token files | None exist in the repository; `.gitignore` has **no** patterns for them (gap — §2.3) |
+| Tracked files | Committed (HEAD `99b0780`): `.gitignore`, `LICENSE`, `AGENTS.md`, `README.md`, `docs/01`–`docs/08`, and the diagram file. Working tree additionally has uncommitted modifications (`.gitignore`, `AGENTS.md`, `README.md`, `docs/07`) and untracked `.env.example`/`pyproject.toml`/`src/` — always verify with `git status`/`git ls-files` |
+| `.env` handling | `.gitignore` ignores `.env`/`.envrc` and (working-tree addition, not yet committed) `.env.*` with a `!.env.example` exception; `.env.example` is non-empty, listing three proposed example variable names with empty values (`FISCALFLOW_ACTIVATION_DATE`, `FISCALFLOW_STORAGE_ROOT`, `FISCALFLOW_DATABASE_PATH`) and no secrets — no loader or implemented settings exist yet |
+| Database files | Committed `.gitignore` covers `db.sqlite3` (+ journal) only; the working-tree `.gitignore` additionally covers `*.sqlite`/`*.sqlite3`/`*.db` and journal/WAL/SHM variants (not yet committed). No database file exists |
+| Credential/token files | None exist in the repository. The committed `.gitignore` has no patterns for them; the working-tree version adds `credentials.json`, `token.json`, `client_secret*.json`, and `secrets.json` (not yet committed — commit before creating any such file; gap analysis in §2.3) |
 | Fiscal documents | No `Facturas/` tree or PDF exists; storage is specified, not implemented |
-| Application security controls | None implemented (no code, configuration, Gmail/AI integration, or tests) |
+| Application security controls | None implemented (no application code, configuration loader/settings, Gmail/AI integration, or tests). `pyproject.toml` dev-tool configuration and the existing `.venv` (Python 3.12.6, editable install, pytest/ruff) are environment setup only, not application security controls |
 
 ## 2. Credentials and secrets management
 

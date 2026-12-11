@@ -101,6 +101,17 @@ Phase statuses used below (`Not Started`, `In Progress`, `Blocked`,
   hygiene items from `06-security.md` §2.3 are applied or explicitly
   scheduled before Phase 3. Creating documents alone does **not**
   satisfy this phase — decisions must actually be made.
+- **Deferred beyond Phase 0 (explicitly not resolved here):** ADR
+  creation is deferred to Phase 1, when substantive implementation
+  decisions arise; the configuration loader/defaults and the
+  activation-date env-vs-persisted conflict behavior will be decided
+  in Phase 1; storage-root/database location and initialization
+  decisions must be resolved before persistence implementation
+  (Phase 2); data schema, processing-state names/transitions, and
+  audit details belong to Phase 2 (`05-data-model.md` §8). These are
+  deferred decisions owned by those phases — not resolved
+  architectural choices — and Phase 0 must not be marked Completed on
+  their basis.
 
 ### Phase 1 — Core Architecture and Project Skeleton
 

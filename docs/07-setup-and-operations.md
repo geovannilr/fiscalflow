@@ -22,7 +22,7 @@ Verified repository state (inspected for this document):
 | Tracked in Git | Only `.gitignore` and `LICENSE` (HEAD: initial commit). Everything else is untracked. |
 | Documentation | `README.md` and `docs/01`–`docs/08` contain specifications (proposed designs, not implemented functionality); `docs/adr/` is empty |
 | Code | None implemented: `src/fiscalflow/{domain,application,infrastructure}/` are empty, `main.py` is empty, no modules/tests |
-| Packaging/config | `pyproject.toml` and `.env.example` are empty (0 bytes); no dependencies, Python version, entry points, or config keys declared; `config/` is empty |
+| Packaging/config | `pyproject.toml` contains the initial configuration (Python `>=3.12,<3.13`; no runtime dependencies; pytest/ruff declared as dev extras); `.env.example` lists three proposed example names (no loader or implemented settings yet); no entry points implemented; `config/` is empty |
 | Runtime artifacts | No database, `Facturas/` tree, virtual environment, scripts/CLI, scheduler, or Docker files exist |
 
 Documentation content is a specification to implement against — it is
@@ -46,9 +46,12 @@ yet; do not invent one (§14).
 
 ## 3. Development environment setup
 
-Only step 1 is available today. Steps 2–4 are **planned examples** for
-when a Python version and dependency management are decided — they are
-not verified project setup instructions.
+A verified Python development environment already exists in the current
+working tree (`.venv`, Python 3.12.6, editable installation, pytest/ruff
+— see §1); steps 2–4 below distinguish that environment from the
+application setup, which is **not implemented yet** (no loader,
+settings, database, or integrations). They are not verified
+application-setup instructions.
 
 1. **Clone the repository** (available now):
 
@@ -57,16 +60,17 @@ not verified project setup instructions.
    cd fiscalflow
    ```
 
-   Current limitation: as verified in §1, only `.gitignore` and
-   `LICENSE` are tracked in Git; `README.md`, the documentation files,
-   and the other project files currently exist as untracked
-   working-tree files in the development tree. Cloning the repository
-   therefore retrieves only the committed files — it does not retrieve
-   the untracked documentation or project structure from the current
-   development working tree.
+   Current limitation: as verified in §1, the committed files are
+   `.gitignore`, `LICENSE`, `AGENTS.md`, `README.md`, `docs/01`–`docs/08`,
+   and the diagram file. `.env.example`, `pyproject.toml`, and `src/`
+   are still untracked, and several tracked files carry uncommitted
+   working-tree modifications. Cloning the repository therefore
+   retrieves only the committed files — it does not retrieve those
+   untracked files or uncommitted changes from the current development
+   working tree.
 
-2. **Create and activate a virtual environment** *(planned example —
-   generic Python `venv` usage, not yet tied to a supported version)*:
+2. **Create and activate a virtual environment** *(already exists and
+   verified in the current tree — recreate only if unusable)*:
 
    ```powershell
    # Windows PowerShell (current dev environment)
@@ -80,13 +84,20 @@ not verified project setup instructions.
    . .venv/bin/activate
    ```
 
-3. **Install project dependencies** — **not yet possible**: there is no
-   dependency declaration to install from (`pyproject.toml` is empty)
-   and no dependency manager has been chosen. No install command is
-   provided here, deliberately.
-4. **Configure development tools** — none are defined yet (test runner,
-   formatter, linter all open, §14). There is also nothing to run:
-   `src/fiscalflow/main.py` is an empty file and no entry point exists.
+3. **Install project dependencies** — `pyproject.toml` declares only
+   development extras (pytest/ruff) and **no runtime dependencies**.
+   The existing `.venv` already contains an editable installation of
+   this project plus those tools (verified in the Phase 0 environment
+   validation; the venv is git-ignored environment setup, not
+   application setup). No configuration loader, settings, database, or
+   integrations exist yet, so there is no application setup to perform
+   or verify here.
+4. **Configure development tools** — pytest and ruff are configured in
+   `pyproject.toml` (testpaths/pythonpath; ruff target-version, line
+   length, and rule selection) and are present in the existing `.venv`.
+   No type checker is configured yet (deferred until typed skeleton
+   code exists, §14). There is also nothing to run: `src/fiscalflow/main.py`
+   is an empty file and no entry point exists.
 
 ## 4. Application configuration
 
@@ -94,23 +105,38 @@ Intended model (per `02-architecture.md` §8 and `06-security.md` §2):
 configuration is supplied to infrastructure adapters at composition
 time; domain/application code never reads environment variables or
 credentials directly. A local `.env` file (already ignored by Git) is
-the expected carrier for environment-specific values, with
-`.env.example` documenting names/placeholders only — currently it is
-empty because **no variable names or defaults have been approved**.
-Do not invent names; the conceptual settings are:
+the expected carrier for environment-specific values. `.env.example`
+now lists three **proposed example names** —
+`FISCALFLOW_ACTIVATION_DATE`, `FISCALFLOW_STORAGE_ROOT`, and
+`FISCALFLOW_DATABASE_PATH` — for the established settings below. These
+are examples only: **no configuration loader or implemented settings
+exist yet**, and their exact mechanisms, defaults, and semantics
+remain open (§14). No further variable names are proposed here:
 
 | Setting | Purpose | Sensitive? | Status |
 | --- | --- | --- | --- |
-| Activation date | Earliest eligible email reception date for collection | No | Established rule; configuration/persistence mechanism open |
+| Activation date | Earliest eligible email reception date for collection | No | Proposed example name `FISCALFLOW_ACTIVATION_DATE` only; intended seed-then-persist behavior below; format/mechanism and env-vs-persisted conflict behavior open |
 | Email search scope | Which messages are retrieved (independent of fiscal issue dates) | No | Concept established; exact representation/defaults open |
-| Storage root | Base of the `Facturas/YYYY/MM/{pdf,json}/` tree | No (its *contents* are sensitive) | Location policy open (outside repo vs. ignored inside; §6) |
-| Database location | SQLite database file path | No (the file's contents are sensitive) | Filename/location and initialization strategy open |
+| Storage root | Base of the `Facturas/YYYY/MM/{pdf,json}/` tree | No (its *contents* are sensitive) | Proposed example name `FISCALFLOW_STORAGE_ROOT` only; exact semantics/default and location policy open (outside repo vs. ignored inside; §6) |
+| Database location | SQLite database file path | No (the file's contents are sensitive) | Proposed example name `FISCALFLOW_DATABASE_PATH` only; filename/location and initialization strategy open |
 | Gmail credentials | OAuth client credentials for the Gmail adapter | **Yes — secret** | Mechanism open; never committed/logged |
 | Gmail tokens | Access/refresh tokens for authorized mailbox access | **Yes — secret** | Storage mechanism open (§5) |
 | Gmail account/provider selection | Which mailbox the initial adapter reads | Potentially sensitive | Initial provider is Gmail; account-selection mechanics open |
 | AI provider & model selection | Optional adapter endpoint/model for ambiguous emails | Endpoint/model: No; credentials (if any): **Yes** | Open (§6); Ollama under consideration only |
 | Monthly draft fields | Recipient/subject/body minimal fields | Recipient: potentially sensitive | Open (§9) |
 | Logging configuration | Destination/verbosity/redaction mechanics | Settings: No (output must be sanitized per §10) | Open |
+
+**Activation-date persistence (intended behavior, not implemented):**
+on first initialization, the activation-date value (proposed example:
+`FISCALFLOW_ACTIVATION_DATE`) is used as the initial activation date
+and persisted in the application's database. On subsequent executions
+the persisted activation date is authoritative, and changing the
+environment variable must not silently reset or replace it. The exact
+behavior when the environment value conflicts with an existing
+persisted value remains an open decision (§14) — no resolution (ignore,
+warn, require explicit action, …) is established here. Gmail OAuth
+credentials/tokens remain separate files outside environment variables
+and Git in all cases (`06-security.md` §2).
 
 ## 5. Gmail authorization setup *(planned — no Gmail adapter exists)*
 
@@ -328,9 +354,12 @@ practice, **not** evidence that any item is implemented today:
 
 Only genuinely unresolved items:
 
-- Supported Python version; dependency installation/packaging approach.
-- Configuration variable names, defaults, and activation-date
-  persistence mechanics.
+- Runtime dependency set and dependency-installation verification
+  (Python `>=3.12,<3.13` and pytest/ruff tooling are now configured in
+  `pyproject.toml`).
+- Configuration loader mechanism and defaults; activation-date
+  env-vs-persisted conflict behavior (intended seed-then-persist
+  behavior is in §4; conflict resolution is not decided).
 - Gmail OAuth scopes and token-storage/protection mechanism.
 - Storage-root location policy (outside repo vs. ignored inside).
 - Database initialization strategy (schema creation/migrations).

@@ -40,7 +40,13 @@ current scope (see "Future accounting automation" below).
 - Only emails received from the activation date onward must be processed.
   Historical emails must not be processed. The activation date establishes
   the earliest eligible email reception date for the initial collection
-  process.
+  process. Intended persistence: on first initialization the proposed
+  `FISCALFLOW_ACTIVATION_DATE` example variable (see §3) supplies the
+  initial activation date, which is persisted in the application's
+  database; on subsequent executions the persisted value is authoritative,
+  and changing the environment variable must not silently reset or replace
+  it. The exact behavior when the environment value conflicts with a
+  persisted value remains an open decision — do not invent a resolution.
 - The **email search period** determines which messages are retrieved from
   the email provider. The **fiscal issue period**, determined by
   `identificacion.fecEmi`, is used to organize documents by year and month.
@@ -282,14 +288,19 @@ phase:
 
 > This section describes what actually exists today, not what is planned.
 
-- Only `.gitignore` and `LICENSE` are committed in git. Everything listed
-  below exists on disk but is **not yet committed** — verify with
-  `git status` before assuming otherwise.
+- Committed in git: `.gitignore`, `LICENSE`, `AGENTS.md`, `README.md`,
+  `docs/01`–`docs/08`, and `diagrams/fiscal-document-agent.drawio`
+  (see `git ls-files`). Still untracked: `.env.example`,
+  `pyproject.toml`, and `src/` — verify with `git status` before
+  assuming otherwise.
 - `README.md` contains the public project introduction (aligned to the
   latest decisions in the Roadmap Phase 0 documentation review).
-  `pyproject.toml` and `.env.example` exist but are still **empty**
-  (0 bytes). There are no declared dependencies, Python version, entry
-  points, or configuration keys yet.
+  `pyproject.toml` contains the initial project configuration (Python
+  `>=3.12,<3.13`; no runtime dependencies; pytest/ruff declared as dev
+  extras), and `.env.example` lists three *proposed* example variable
+  names (`FISCALFLOW_ACTIVATION_DATE`, `FISCALFLOW_STORAGE_ROOT`,
+  `FISCALFLOW_DATABASE_PATH`) — no configuration loader or implemented
+  settings exist yet, and no entry points are implemented.
 - `docs/01-project-overview.md` through `docs/08-roadmap.md` all contain
   content: `01` project overview, `02` architecture, `03` workflows,
   `04` AI-assisted email classification, `05` data model, `06` security,
@@ -324,8 +335,8 @@ phase:
 .
 ├── AGENTS.md            # This file: conventions for developers and agents
 ├── README.md            # Project overview for users (aligned in Roadmap Phase 0 review)
-├── pyproject.toml       # Python project metadata/dependencies (currently empty)
-├── .env.example         # Example environment variables (currently empty)
+├── pyproject.toml       # Initial Python configuration (no runtime dependencies)
+├── .env.example         # Proposed example config names (3 vars; no loader yet)
 ├── LICENSE
 ├── config/              # Local configuration (currently empty)
 ├── diagrams/            # Proposed diagrams (fiscal-document-agent.drawio, 4 pages)
@@ -549,15 +560,19 @@ not started. (Older “Phase 1 — Project Foundation” wording appeared in
 earlier revisions of this file and `README.md`; align any remaining
 references to the roadmap numbering.) Documentation files `docs/01`
 through `docs/08` all contain content (specifications; approval is not
-recorded as an ADR for any of them), `pyproject.toml` and
-`.env.example` are still empty, and no code is implemented. The
+recorded as an ADR for any of them), `pyproject.toml` contains the
+initial configuration and `.env.example` lists three proposed example
+variable names (no configuration loader/settings implemented), and no
+code is implemented. The
 immediate objective remains consistent documentation and ratified
 architectural decisions before implementing any integration — without
 treating planned functionality as implemented.
 
 Decisions already established include: local-first, personal initial
 use; Gmail first with future providers behind adapters; activation-date
-eligibility with the email search period independent of the fiscal issue
+eligibility (proposed env var seeds it on first initialization, then
+the persisted DB value is authoritative) with the email search period
+independent of the fiscal issue
 period (`fecEmi`); JSON-primary deterministic classification
 (`tipoDte = "03"` CCF / `"01"` regular invoice in inspected examples,
 identification not complete fiscal validity); rules-first email
@@ -579,13 +594,14 @@ filename convention; credit/debit-note handling rules; additional
 fiscal validation rules beyond the established examples; manual-review
 handling/presentation; monthly-draft recipient/subject/body details,
 empty-draft behavior when no eligible CCFs exist, and uncertain
-draft-creation reconciliation; activation-date
-configuration/persistence details; Gmail scopes,
-configuration variables, logging and scheduling mechanics; and the
-Python version, development tooling, and first dependencies, if still
-undecided.
+draft-creation reconciliation; activation-date configuration details
+and the exact env-vs-persisted conflict behavior (intended persistence
+above is established; conflict resolution is not); Gmail scopes,
+configuration variables, logging and scheduling mechanics; and first
+runtime dependencies (Python version and pytest/ruff tooling are now
+configured in `pyproject.toml` — see §3).
 
-Not yet implemented: all application code and modules, tests, declared
-dependencies, configuration, and every Gmail, AI, database, filesystem,
+Not yet implemented: all application code and modules, tests, runtime
+dependencies, configuration loader/settings, and every Gmail, AI, database, filesystem,
 PDF/OCR, and monthly-draft integration. Documentation that exists is a
 specification to implement against, not evidence of implementation.
