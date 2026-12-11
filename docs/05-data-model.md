@@ -459,6 +459,13 @@ are not reopened:
   `codigoGeneracion` values (§6 proposes the rule; mechanics are
   schema-level).
 
+Application-layer DTOs defined in approved unit specifications (e.g.
+`StructuredFiscalInfo` and `StoredFiscalDocument` in
+[`docs/specs/phase1-unit2-application-foundation.md`](specs/phase1-unit2-application-foundation.md))
+are **not** automatically approved persistence entities or database
+schema definitions; persistence projections remain the candidate
+decisions of §3/§8 above.
+
 ## 9. Related documents
 
 - `01-project-overview.md` — purpose, scope, and business rules.

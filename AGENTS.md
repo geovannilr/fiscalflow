@@ -378,6 +378,8 @@ phase:
 | `docs/06-security.md` | Credentials, data handling, least-privilege integrations | Contains the security specification (approval not recorded as an ADR) |
 | `docs/07-setup-and-operations.md` | Local setup, operations, troubleshooting, backup/recovery | Contains the setup/operations specification (approval not recorded as an ADR) |
 | `docs/08-roadmap.md` | Phased implementation plan (Phase 0 foundational; only mark tasks done after verification) | Contains the roadmap (Phase 0 Completed; Phase 1 next authorized, Not Started) |
+| `docs/specs/` | Approved, implementation-specific unit specifications | Contains `phase1-unit2-application-foundation.md` (Approved; baseline `main` `9c8b012`) |
+| `docs/specs/phase1-unit2-application-foundation.md` | Phase 1 Unit 2 application foundation (`ProcessCandidateFiscalDocument` contracts) | Approved specification — normative for Unit 2; changes require human approval |
 | `docs/adr/` | One ADR per significant architectural decision | Empty directory; no ADR exists yet |
 
 "Contains content" above means only that the file is non-empty
