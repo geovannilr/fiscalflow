@@ -61,12 +61,12 @@ FiscalFlow initially runs **locally for one user** (personal workflow):
 
 | Item | Verified state |
 | --- | --- |
-| Tracked files | Committed (HEAD `0e2f5f3`): `.gitignore`, `LICENSE`, `AGENTS.md`, `README.md`, `.env.example`, `pyproject.toml`, `docs/01`–`docs/08`, and the diagram file. Working tree at time of writing additionally has pending documentation modifications (`AGENTS.md`, `README.md`, `docs/06`, `docs/08`) and untracked `src/` (empty placeholder only) — always verify with `git status`/`git ls-files` rather than trusting this snapshot after the next commit |
+| Tracked files | Tracked project files are the project documentation (`AGENTS.md`, `README.md`, `docs/01`–`docs/08`, the approved `docs/specs/` specifications, and `diagrams/fiscal-document-agent.drawio`), project configuration (`pyproject.toml`, `.env.example`, `.gitignore`, `LICENSE`), and the Phase 1 source/test files under `src/fiscalflow/` and `test/`. Local artifacts (`.venv/`, tool caches, egg-info) and the empty `src/fiscalflow/main.py` placeholder are not tracked — always verify the current state with `git status`/`git ls-files` rather than trusting this description after further commits |
 | `.env` handling | Committed `.gitignore` ignores `.env`/`.envrc` and `.env.*` variants with a `!.env.example` exception; tracked `.env.example` is non-empty, listing three proposed example variable names with empty values (`FISCALFLOW_ACTIVATION_DATE`, `FISCALFLOW_STORAGE_ROOT`, `FISCALFLOW_DATABASE_PATH`) and no secrets — no loader or implemented settings exist yet |
 | Database files | Committed `.gitignore` covers `db.sqlite3` (+ journal) and `*.sqlite`/`*.sqlite3`/`*.db` with journal/WAL/SHM variants. No database file exists |
 | Credential/token files | None exist in the repository. Committed `.gitignore` includes `credentials.json`, `token.json`, `client_secret*.json`, and `secrets.json`; add the exact chosen token filenames when the storage mechanism is decided (before creating any such file; gap analysis in §2.3) |
 | Fiscal documents | No `Facturas/` tree or PDF exists; storage is specified, not implemented |
-| Application security controls | None implemented (no application code, configuration loader/settings, Gmail/AI integration, or tests). `pyproject.toml` dev-tool configuration and the existing `.venv` (Python 3.12.6, editable install, pytest/ruff) are environment setup only, not application security controls |
+| Application security controls | None implemented as application security controls (no configuration loader/settings, Gmail/AI integration, or persistence security mechanisms). Phase 1 domain and application-foundation code exists in the source tree, with unit tests for both; `pyproject.toml` dev-tool configuration and the local `.venv` (Python 3.12.6, editable install, pytest/ruff) are environment setup only |
 
 ## 2. Credentials and secrets management
 

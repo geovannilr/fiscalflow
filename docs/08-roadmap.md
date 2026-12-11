@@ -155,6 +155,11 @@ Phase statuses used below (`Not Started`, `In Progress`, `Blocked`,
   or artificial service wiring for adapters not yet implemented;
   initial automated testing structure, with synthetic fixtures/fakes
   where useful and without introducing unnecessary abstractions.
+- **Unit 2 specification:**
+  [`docs/specs/phase1-unit2-application-foundation.md`](specs/phase1-unit2-application-foundation.md)
+  is the normative specification for the Application Foundation unit
+  (`ProcessCandidateFiscalDocument` only); changes to it require
+  explicit human approval.
 - **Dependencies:** Phase 0 (Python version, packaging, testing
   conventions, configuration conventions).
 - **Deliverables:** importable skeleton with enforced layering

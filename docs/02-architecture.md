@@ -184,6 +184,12 @@ candidates are:
 | **Document repository port** | Persist records and provide the persistence queries the application needs — including queries to identify existing documents for duplicate checks — plus traceability, idempotency and processing-completeness support, and retrieval of previously collected documents for a period. It executes queries only; duplicate *decisions* follow domain rules coordinated by the application. No schema is defined here (see `05-data-model.md`). |
 | **File storage port** | Store original PDF/JSON files under the issue-date structure with a shared document identifier, check existence/completeness, and resolve stored files (e.g. PDFs for monthly draft attachments). |
 
+> **Unit 2 specification:** Concrete Unit 2 port signatures, application
+> models, and processing contracts are specified in
+> [`docs/specs/phase1-unit2-application-foundation.md`](specs/phase1-unit2-application-foundation.md).
+> The AI provider port shown in this target architecture belongs to
+> Phase 7 and is not part of Phase 1 Unit 2.
+
 Key rules:
 
 - **Gmail first, providers replaceable.** Gmail is the initial email
